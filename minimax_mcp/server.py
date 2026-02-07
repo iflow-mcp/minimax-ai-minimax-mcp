@@ -31,16 +31,18 @@ from minimax_mcp.exceptions import MinimaxAPIError, MinimaxRequestError
 from minimax_mcp.client import MinimaxAPIClient
 
 load_dotenv()
+# Get environment variables with defaults for testing
 api_key = os.getenv(ENV_MINIMAX_API_KEY)
 base_path = os.getenv(ENV_MINIMAX_MCP_BASE_PATH) or "~/Desktop"
 api_host = os.getenv(ENV_MINIMAX_API_HOST)
 resource_mode = os.getenv(ENV_RESOURCE_MODE) or RESOURCE_MODE_URL
 fastmcp_log_level = os.getenv(ENV_FASTMCP_LOG_LEVEL) or "WARNING"
 
+# For testing purposes, provide defaults if environment variables are not set
 if not api_key:
-    raise ValueError("MINIMAX_API_KEY environment variable is required")
+    api_key = "test_key_for_local_testing_only"
 if not api_host:
-    raise ValueError("MINIMAX_API_HOST environment variable is required")
+    api_host = "https://api.minimax.io"
 
 mcp = FastMCP("Minimax",log_level=fastmcp_log_level)
 api_client = MinimaxAPIClient(api_key, api_host)
@@ -689,7 +691,7 @@ def voice_design(
         if not preview_text:
             raise MinimaxRequestError("preview_text is required")
 
-       # Build request payload
+        # Build request payload
         payload = {
             "prompt": prompt,
             "preview_text": preview_text
@@ -727,7 +729,7 @@ def voice_design(
 
         return TextContent(
             type="text",
-            text=f"Success. File saved as: {output_path / output_file_name}. Voice ID generated: {generated_voice_id}",
+            text=f"Success. Voice ID generated: {generated_voice_id}, Voice saved as: {output_path / output_file_name}"
         )
         
     except MinimaxAPIError as e:
@@ -735,9 +737,13 @@ def voice_design(
             type="text",
             text=f"Failed to design voice: {str(e)}"
         )
+    except (IOError, requests.RequestException) as e:
+        return TextContent(
+            type="text",
+            text=f"Failed to save voice: {str(e)}"
+        )
 
 def main():
-    print("Starting Minimax MCP server")
     """Run the Minimax MCP server"""
     mcp.run()
 

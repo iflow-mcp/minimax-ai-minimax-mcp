@@ -1,5 +1,5 @@
 [project]
-name = "minimax-mcp"
+name = "iflow-mcp_minimax-ai-minimax-mcp"
 version = "0.0.18"
 description = "Minimax MCP Server"
 authors = [
